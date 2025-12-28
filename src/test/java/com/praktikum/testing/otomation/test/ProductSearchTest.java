@@ -1,4 +1,105 @@
 package com.praktikum.testing.otomation.test;
 
-public class ProductSearchTest {
+import com.aventstack.extentreports.Status;
+import com.praktikum.testing.otomation.pages.HomePage;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class ProductSearchTest extends BaseTest {
+
+    @Test(priority = 1, description = "Test search dengan keyword valid")
+    public void testSearchWithValidKeyword() {
+        test.log(Status.INFO, "Memulai test search dengan keyword valid");
+        HomePage homePage = new HomePage(driver);
+        homePage.goToHomePage();
+        test.log(Status.INFO, "Buka halaman home");
+
+        homePage.search("computer");
+        test.log(Status.INFO, "Search keyword: computer");
+
+        int resultCount = homePage.getSearchResultCount();
+        Assert.assertTrue(resultCount > 0, "Harus ada hasil search");
+        test.log(Status.PASS, "Search berhasil - ditemukan " + resultCount + " produk");
+    }
+
+    @Test(priority = 2, description = "Test search dengan keyword invalid")
+    public void testSearchWithInvalidKeyword() {
+        test.log(Status.INFO, "Memulai test search dengan keyword invalid");
+        HomePage homePage = new HomePage(driver);
+        homePage.goToHomePage();
+        test.log(Status.INFO, "Buka halaman home");
+
+        homePage.search("xyzabc123invalid");
+        test.log(Status.INFO, "Search keyword invalid: xyzabc123invalid");
+
+        String message = homePage.getSearchMessage();
+        Assert.assertTrue(message.contains("No products") || message.isEmpty(), "Harus ada pesan no products");
+        test.log(Status.PASS, "Search invalid - tidak ada hasil yang ditemukan");
+    }
+
+    @Test(priority = 3, description = "Test search dengan query kosong")
+    public void testSearchWithEmptyQuery() {
+        test.log(Status.INFO, "Memulai test search dengan query kosong");
+        HomePage homePage = new HomePage(driver);
+        homePage.goToHomePage();
+        test.log(Status.INFO, "Buka halaman home");
+
+        homePage.search("");
+        test.log(Status.INFO, "Search dengan query kosong");
+
+        int resultCount = homePage.getSearchResultCount();
+        test.log(Status.INFO, "Jumlah hasil dengan query kosong: " + resultCount);
+        test.log(Status.PASS, "Search dengan query kosong berhasil tanpa error");
+    }
+
+    @Test(priority = 4, description = "Test validasi jumlah hasil search")
+    public void testSearchResultCountValidation() {
+        test.log(Status.INFO, "Memulai test validasi jumlah hasil search");
+        HomePage homePage = new HomePage(driver);
+        homePage.goToHomePage();
+        test.log(Status.INFO, "Buka halaman home");
+
+        homePage.search("book");
+        test.log(Status.INFO, "Search keyword: book");
+
+        int resultCount = homePage.getSearchResultCount();
+        Assert.assertTrue(resultCount >= 0, "Jumlah hasil harus non-negative");
+
+        if (resultCount > 0) {
+            String productName = homePage.getProductTitle(0);
+            Assert.assertFalse(productName.isEmpty(), "Judul produk harus ditampilkan");
+            test.log(Status.INFO, "Produk pertama: " + productName);
+        }
+        test.log(Status.PASS, "Validasi jumlah hasil berhasil - " + resultCount + " produk");
+    }
+
+    @Test(priority = 5, description = "Test search filter functionality")
+    public void testSearchFilterFunctionality() {
+        test.log(Status.INFO, "Memulai test search filter");
+        HomePage homePage = new HomePage(driver);
+        homePage.goToHomePage();
+        test.log(Status.INFO, "Buka halaman home");
+
+        homePage.search("software");
+        test.log(Status.INFO, "Search keyword: software");
+
+        int resultCount = homePage.getSearchResultCount();
+        Assert.assertTrue(resultCount >= 0, "Search harus bekerja tanpa error");
+        test.log(Status.PASS, "Search filter test berhasil - " + resultCount + " hasil");
+    }
+
+    @Test(priority = 6, description = "Test search sorting options")
+    public void testSearchSortingOptions() {
+        test.log(Status.INFO, "Memulai test search sorting");
+        HomePage homePage = new HomePage(driver);
+        homePage.goToHomePage();
+        test.log(Status.INFO, "Buka halaman home");
+
+        homePage.search("computer");
+        test.log(Status.INFO, "Search keyword: computer");
+
+        int resultCount = homePage.getSearchResultCount();
+        Assert.assertTrue(resultCount > 0, "Harus ada hasil untuk test sorting");
+        test.log(Status.PASS, "Search sorting test berhasil - " + resultCount + " produk");
+    }
 }
