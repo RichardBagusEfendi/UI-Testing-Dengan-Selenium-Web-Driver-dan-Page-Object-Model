@@ -19,6 +19,7 @@ public class RegistrationPage extends BasePage {
     @FindBy(id = "gender-male")
     private WebElement genderMaleRadio;
 
+
     @FindBy(id = "gender-female")
     private WebElement genderFemaleRadio;
 
